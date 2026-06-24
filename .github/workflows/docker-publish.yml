@@ -6,8 +6,7 @@ on:
   workflow_dispatch:  # Allows manual trigger from GitHub UI
 
 env:
-  BACKEND_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/uplift360-backend
-  FRONTEND_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/uplift360-frontend
+  DOCKERHUB_REPO: gajulamanoj/miniproject
 
 jobs:
   build-and-push:
@@ -38,8 +37,8 @@ jobs:
           file: ./backend/Dockerfile
           push: true
           tags: |
-            ${{ env.BACKEND_IMAGE }}:latest
-            ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+            ${{ env.DOCKERHUB_REPO }}:backend
+            ${{ env.DOCKERHUB_REPO }}:backend-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -51,8 +50,8 @@ jobs:
           file: ./frontend/Dockerfile
           push: true
           tags: |
-            ${{ env.FRONTEND_IMAGE }}:latest
-            ${{ env.FRONTEND_IMAGE }}:${{ github.sha }}
+            ${{ env.DOCKERHUB_REPO }}:frontend
+            ${{ env.DOCKERHUB_REPO }}:frontend-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -61,7 +60,12 @@ jobs:
         run: |
           echo "## 🐳 Docker Images Pushed Successfully!" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Image | Tag |" >> $GITHUB_STEP_SUMMARY
-          echo "|:------|:----|" >> $GITHUB_STEP_SUMMARY
-          echo "| \`${{ env.BACKEND_IMAGE }}\` | \`latest\`, \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
-          echo "| \`${{ env.FRONTEND_IMAGE }}\` | \`latest\`, \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Image | Tags |" >> $GITHUB_STEP_SUMMARY
+          echo "|:------|:-----|" >> $GITHUB_STEP_SUMMARY
+          echo "| \`${{ env.DOCKERHUB_REPO }}\` | \`backend\`, \`frontend\` |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Pull Commands" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`bash" >> $GITHUB_STEP_SUMMARY
+          echo "docker pull ${{ env.DOCKERHUB_REPO }}:backend" >> $GITHUB_STEP_SUMMARY
+          echo "docker pull ${{ env.DOCKERHUB_REPO }}:frontend" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
